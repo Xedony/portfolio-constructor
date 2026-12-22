@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Портфолио</title>
+  <title>Конструктор портфолио — Создай свой сайт-портфолио</title>
+
+  <!-- Google Fonts: Cormorant Garamond (заголовки) + Manrope (основной текст) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     /* =========================================================
        DESIGN TOKENS — ПАЛИТРА ПО АВАТАРКЕ КАНАЛА
@@ -1881,22 +1884,1094 @@
     }
   </style>
 </head>
-<body class="mode-preview">
+<body class="has-builder-bar mode-edit">
+  <!-- Фоновые свечения в цветах канала -->
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
-  
+
+  <!-- Скрытый input для загрузки изображений -->
+  <input type="file" id="globalFileInput" accept="image/*" style="display:none" />
+
+  <!-- =========================================================
+       ВЕРХНЯЯ ПАНЕЛЬ КОНСТРУКТОРА (НЕ ПОПАДАЕТ В СКАЧАННЫЙ САЙТ)
+       ========================================================= -->
+  <div class="builder-topbar" id="builderTopbar">
+    <div class="builder-topbar-inner">
+      <a href="#" id="channelBrandLink" class="builder-channel" target="_blank" rel="noopener noreferrer">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAB4AHgDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAAUGBwgBAwQCCf/EAEEQAAIBAwMCAwQHBQMNAAAAAAECAwQFEQAGEgchEzFBFCJRYQgVIzJCcYFSkaGxwRYzQwkkU1RicnOSorLC0fH/xAAaAQACAwEBAAAAAAAAAAAAAAAEBQABAwYC/8QAKBEAAgIBAwMEAgMBAAAAAAAAAQIAAxEEBTESIUETFDJRYXEiQoHB/9oADAMBAAIRAxEAPwC5WjRo1JIaNGuWe4UMLlJauFGHmC4yNWATxKLAcmdWjTbrd1QIzLSU7SkHAdzxU/10k1G4rpLkLMkQP7CDI/U6Lr0Fz+MfuB2a+lPOf1H1rzzT9tf36jietrZ35TVUrnGPvHWg5+J0SNrPloO25jwsk9SG+6QfyOs6jGKWaFuUMskZ+KsRpQp77dYSSKtpAfSQBhry+2OPi2Z6Tc0PyXEf2jTVpt2OMCpow3zjbH8DpTpdxWufs0rQn4SLj+I7aEfSXJysKTV0vw0V9GtFNV01SM09RHL/ALrA636wII7GEAgjIho0aNVLhrDMFUsxAAGST6azps70uDIq2+JscxylI+HoNa01G1wgmV1oqQsZwX2+z1cjQ0kjRUw7ZXsz/PPoPlpEwPhoyACScADJJ8gNNi99Q9j2WThc90W2mbOO8hYfvUEa6JEroXA7Tnnay5snuY59KFRTeK1tpqdF8WSnBY/MknJ/IaZA6g7INfHQjdVq8eXjwHjjieWCBy+7k5HbOnUkk0ZYq7qSnA/HifT8tRj190PEoDo7MOZmqWOOokSGQyxq2FcjHL561k6BjGjWoGBiZnuYaNGsr3OACT8tXJME6xI6pG0jsqIvdmY4A/M61V9VS0EBqK+pgo4QcGSokWNf3sQNRNvW8Lf9+Um27XX2urq7k0MNoeQx1VNCrD7WbhkozhiclgSqoAoBfOsbr1qXJmtNLWtgSX4ZGR1mhkKsO6uh/iDp87auv1jSlZcCoiwHx+Ieh1D1+2lvnYcNXfaTcNNuKxUtCtTcIblwppuUYIk9nEUYVcoEKqTgkEHuQQ99j3CnluNNU08okgqUKqw8jnyz8CCMEeh7aAuevV1EryIbUtmktAbgyQdGjRpPHMNR1ep/HutVMzYHiEZJxgDt/TUg1Eghp5Jj5Ihb9wzqHd9VjU+07zXtk8KWWV8efHGW/hnTPbRgs/1Fm5NkKn3IC+kJ1Ouc0slh23MI8MiE4yzMwyiqv4pCuHOfdjUr2Lt2rv4c01znjuE7SyoedZVsxkeJQRniSfv5wo+ZA0oRVtbedyRNReK11u1TK8sxQsytJIcCNRk9l+AyScDyGpg6P9Cbxuarp57vbq/bVgoZeNbJW05jqZ27eIfeA4nB4IFB4/ePfzBuuNrFjDqKRWoVR3m/6PnQ1erO39x7quUz2dZKnhaljiDweICxkDxn76jKDsQc5PnkaWOk+4917D6i1nTfeVRK8lMRlHkLpgntJEW78SnF+2BjkCoOMWt2bENvWats9FabXQ2e2Mi2aGlqAoej8NCXk5H3WEhlBJ8+OfMnVaPpfWS5WqHZ+6Km+x1d6hIoDXrEI1qpCWkhnCr7p4jKsPIh8+mNVVcanDCeraPWUqRJ28iQfMdtGm30x3I+79hWjcUsAgnrIMzxAYCSqxVwPlyU4+R05NdOrBgCJy7AqSDAZJwPPTF3FFcdyR06pLXmjr6qekttut9QIZq7wW4ySO/+HGCGJkOVRQuFeSRcOu+18luoBLT05qquaaOmpKcPx8aeRgqLy/CMnJb0AJ9NJ/S9bpS3e41lsNFezRVwts0qI0ccFODJPWGmXuWHjusYGSW4AkkAYXbjf0KEB7mMdu0/qMXI7CcXT7p7Y9nb7uFLuW22irqpbMtba/aHmmp6cRuy1CI9Qz9xmnZpAoYhs4x208o9t9P98U5jqdv0Vo3FRsrv4CJBcbdOBlZEkQBiAcFXGUYYPcdtK+9qCLcFzo7bW0NXQ09PTNX0t/gmWN6KpDKixqCDksjvyDAqVBVgQdNCgqbtsG+0dLvCW13myQwPNbLvDZ5zUUkYH2kP2QkCqqkEMSo4kj8ONJcx1jAkf7suvUDb9bT2bqXcrteZolM1s+paCnNLULG4RaqcsQRKjFHKlWQF1IAPdXvsepaphqb3zpx9Y1xqljhmWURYVI8M69mkPh8nx25sw74yevqvDS7tuVoulsrQlHZ6B6+K7U5DKJKgxinWNh97mFbOPwsM9m78214ont73aNWjku3h1s6Z91ZDEinj8vdHfzJ76abbWpJbzFe42MAF8SaFOVBznIzo1qom50cD/tRqf4aNLCMHEZg5GZqvDrHaqpmGR4Tfy1E27KikpdsXF63iYWppIih/xC6lQnzJJxqVNx97HV/8P+o1Uf6Rm5ZYtzUG1HmWmjrIAElmPGBRIeLPI3onmD6kIU7CRjplpLBVQzGLdXWbb1USD+iG+KbZ/WWxbnqbT9YQUitTPDA/KR/EQxmVGc93yxbuQMZGQO+rgUH0kOndfdFtG5amjt1JWUkdVTVcdX7TCoctiKdkUeDMuASvvKOX3vjQirWla4VEtsVvYaXsryL70ozgcgPVzn3R5Dt6HT0sWzN176pI1SCmikmVkoZKgeCKyZnUNFC2AjyHIAUEBEj7kAaWRoCQciX/AOoc/S62bcodxb1+o1tcIVaSqq0EgYMOQRexLhgOXHuDjONUz+lB1gpurW6LVaNvL7Dt+0s7Qz1mYjNKR70rL5ogVcKPPufLIAlL6V1Y+6Omu2LDtuzX+RrVWNJVQT2uaMxpT08isSSOD8QrkhGbPE4zqpU4FLW0FajM6sytwyGJAb3h+XfGD5nOpKJz3M+gWybZRWfaVst9uminpo6dSk0ZBWUt7xcY9GLE/rpZ1HP0eYrouwI5K6gloIJ52loqWSMoY4mJPZT3VTkYHyJ9dPitulJR3S3W2YuKi4tKtOAuQTGnNsn07a6ipgaweJzFqkWEZzPN9oHuFHGsFR7LVU9RFVUs/DmIpo2DISv4h2wR2yCfLTe6aXih2vFdtub1gNqoLhIv+fpMyxQTFFRkMykNFG/ASxyMV7s6khlGXhpJtFJOl0vdRVxnNTUIkWcFWp1iUKAPzMmQfU/DGsdTplu/c102qanOOI/dt2Tbr2ueKhu9RdxUOs0tVLcjVSMQML72SAAOwAAHn6knTM3z1o29tO5VFlo4KavFuQR1Cy1ns5eTkUMUPNeMrJjMmWAUH1ORpg12/envTTrPZqaqNHYnmoaj60nhogkfgSLyi5+GMs/iRDAwcBicjOmxTdetqS9Y6uy2WN6vbd6uHjrcZVeIwTvGqsPDYd4y6cixxjmTjA7pfbqt3Qzf7HXubGoDKO31HtYKS4V+xtt7Go3q6Sx2mJKivuCxmL2yckyLT06v38FGfJkI/AgXPch8QQxQU8dPCgjiiQIiDyVQMAD9BpJ27bHthEVBX+PZWhDUsDsHNP3yFjcecXE9gc8cDB49gtaeaWhaUwIj1N7XPk8SRLMzNaaUsMHwl/lo15sLcrNSHBH2QGjXPWfMzoavgP1Mbgz9S1eMf3ROoC65bH/t3sp7fS0tHLcYJkmpXnwpADAuiyYPDkBgn/7qwtwCtQVAf7pibP5Y1Gy+X6aZ7eosrdDFm4MUsRxKj7S6CbtPUHa21txQUn1RWVwqKyekl7SKsZeVM5ByqoVGBgeJkHvq6N+uuyKV4dk3i1xpayIqVRNQ5t8TsPsoC+OCMRjj5DPEA8iAULY0H1j1XqqggNFZLQsYz6TVUnI/qI4F/R9SVdLfQ3O31NvuNJBVUlTGYp4ZUDJIhGCrA+Y0v1CLXYVXgQ/TO1lYZuTGg3S7bDRxU3jX026Jgy243mpNMCO/3C/Yefu5x3IxjUFW/obsek6n3e4RpWI1mvHOGgDKtOqsqTw4GMlR4nlkZ4geneY7Lea/Z10q9vyNX7msVEyIlVSo9VW2zkMrDUqMtKoXurrykC45r5OzW3HdrnFua/byt+z729gegpmqqirVKJ+cPihmSKYq7e46DuF+7569aVkWwF+JWqV2rITmLlyo4bjb6mhqxI0NVE0UvCQoxVgQcMO4PfzHcaQ7Zt24gWGovFyNdWWVqgJOsfH2qN4zEjSfB+OCxHYsCR56ztufc+5N2NYXa3WKM0ftgdUepqPDEnBlXmFTPdTz4le/u8/va33/AGDQ1N0pq3b1qst9pY4ZvabndK4SxNUBsP7XxPKRVVSFjUcFYkkLwXTG3X1Z/iMxbVoLSP5HE9bTs01opKl62rNbdK6oNTX1GCqvIQAFRT91EUKir8Bk9ydJ3Vrd0Wxunt13G4Rp4IuFLG3lJO3ZB8xnufkp1GvWffd36d2+0ybSqhTRVaVcdTZrjEKs22SMRFTFMCGeEiVWQnKlWGMD3VhnqXvjd/UzYFvqrhJbmgtlS6VkFJG0b+IwVY53Ukgphwo4+TE5HcHVNuCCshRgy12+z1AWPaMXcFfcJr7P/aYfWVcs7PUzmYiWUsASDIMjHcEdu3kO3bWxb9KtPJbtu2iG2GpQxTSQs89XMhHdPFbuqkeaoFyPPI7a0b2VY943mKM5SKtliU/JG4f+OumyoibI3DWCbw50mo4EHE+8khk5gEdgcIPP05fHSfmOcYk3fQ+6hzpXv0/utSZKeVGmtLOc+Gw7vCP9kjLAehDY89WgJ7a+b+3rrV2G/UF7oWK1NBUJUxH4lGzj8jgj9Tr6K2e4U13tFHdKNg1NWwJPER+y6hh/PTzbri6FD4iTcaQjhh5kpWpeFspl+ES/y0a3U6COnjQeSoB/DRpIxySY5UYUCZlQSxPG3kylT+o1GssTxSvCw99GKkfMak3Uf9Q547RPW3JuyQ0rVTfPgpJ/7dMdts6XK/f/ACL9yrygYeJydI6qipLbedwV00cC3rcMlNTSNn3xGVpYlz82ibHzb56ee8am6023qg2OAy3KUpBTHhzWJ5HCCVh6qnLmfkp03dqbPgn6L23adzMqNNa41qJEOJI52AkaRT6Osp5A+hA1v2Tu4yTDa+65qeh3XSDhNE5EaV6jsKmnz9+N/MgZKMSreQJXu3Uxb7jBF6FC/U5emlmgDNX05lNso3kprYJGy87ciJ6yQ/iklk5YY/hGR986dG77Wl72pdrPJIsS11FNTl28l5oV5fpnP6a0bk3ZtnbUQa93qhoSe0cTygyyH9lIxl3PyUE6jPeO4b3u68022aq111g23X0c1Uy1H2dZco43jRonQd4Im8UEg/aOMghASDdaGxgo8yrHFalj4jdstNdN7GDcV4ZqOhrLbNB4FPOEapE6xh3PhYATMYZSS7t7pJUYTWih23vOy3SYWO6UtMtRH4clwQ+H4iDsniwKOJkjVIVj8PimFk5g8yNSBGiRxrHGioigKqqAAoHYAAeQx6azp6NBV0hSIjOut6iwPMpv9KralJtbdNsek9tmjr7dkyzS5UypJhuKgYQcSuEXCjIAAAxqOdg1db9f0NnpZOKXKugp5RgHKu3hsO/burkfoD5jV3urXT+1dRNsG0XCR6aeJ/Fo6tFy0EmMZx+JSOxX1+RA1XuHoduLYFZLvW63a0VFusCtX4gaQSTGMEqoUrhSW4+Zx+el+q0bq5KDtD9LrEZArnvIQvtT7XfLjVg58esmlz8eUjH+unNaKahj2FR+3rLIK+7TzJSxBjJVmnijjiiXAJHKSocE/ANjvgaZiKQAGOTgAnUmpULbLbtq3W1C+5PqdDQscLHSNVyTTS1Jcn3XWIxhT+EFnzlV0vjCMzctObdXVNDUpSS3AMoqXgOY6Zx3MKY93Kn3SRkDBAzgk3C+iPdmv/SS10JYtPbqmS3tk/hDck/6XA/TVRtzwUdDa6Wjgmm4dpKcFeInQ9jUMD3VWxiNcZ4jkfPvZX/J4+JUS7npXhqPAp5qepWXj9nzKsvDP7WADj4Y0TpbvSYn8GDaqn1UA/IlxkUKiqPIDGjXrRoaEw0k7ls8V2ozGVjMgBA5rlWU+akeoOlbRr0jlGDLzPDoHUq3Ea67iq6JxT3Ggw69sqeOceoz2P6a0Xqp2luOjWk3BZae4QKeSx1lIkyqfiM5wfmNOueCGdeM0SSL8GUHSXLty1OciKSPvn3ZD/XRQfTN81IP4gxr1K/BgR+Yi7btvTzbshnsVktFrmIwZKagWOQj4FguT+/STvpIbtuiw3ehqFK0EVXDMrIQWWZY8Y7ejRqfy07JtsW51PhtNG2Ox55/npNfalUCeFXAw9MqRraj2isG6iMfcxu90ylSoOfqN7WDpeG1bgT3mph8+R/9a7YdqRAgy1bsMdwq47/npg2uoX+0AXRXN/WNTSB1C20m8Nm3HbUtdLQx16LHJPGgZlUOrEAHt3C4/XUoLtWhCAGacnjjOR3Px1q/snT/AOuTf8o1mdfQwIM0GhvUgiVAq/oqU7Z9l3xOoP8ApbapI/c4113L6Nkt63FLcLnuyOnpQIoIYKaj5t4EUSRoCWYAEhO4wQM+Z1bdNqUgPv1M7D4AAf011023rXD3MBlPxkYn+HloNn0Q4UmFqmsPYsBIF2x0S2TS3dK+W1y368NIZGqrg/iFmIA/uwBGFUDAHHCjy9NTb082bYNj7fW0bftdJboGcyypTpxDOfMk+Z7ADJ9Bpegp4IARBDHGD58FAzrboa+9XAVFwITRQyHqdsmGjRo0NCYaNGjUkho0aNSSGjRo1JIaNGjUkho0aNSSGjRo1JIaNGjUkho0aNSSf//Z" alt="Аватар канала" class="builder-channel-avatar" onerror="this.style.display='none'" />
+        <div class="builder-channel-info">
+          <span class="builder-channel-title">
+            <span id="channelBrandTitle">Конструктор портфолио</span>
+            <span class="builder-badge">бесплатно</span>
+          </span>
+          <span class="builder-channel-sub" id="channelBrandSub">Заполни поля под себя и скачай готовый сайт</span>
+        </div>
+      </a>
+
+      <div class="builder-controls">
+        <div class="mode-switch" role="tablist" aria-label="Режим конструктора">
+          <button type="button" class="mode-btn active" id="btnModeEdit">✏️ Редактор</button>
+          <button type="button" class="mode-btn" id="btnModePreview">👁 Предпросмотр</button>
+        </div>
+
+        <button type="button" class="b-btn" id="btnFillDemo" title="Посмотреть, как выглядит заполненное портфолио">✨ Пример</button>
+        <button type="button" class="b-btn" id="btnClearAll" title="Очистить все поля">🧹 Очистить</button>
+        <button type="button" class="b-btn" id="btnPrintPdf" title="Сохранить портфолио в PDF">📄 PDF</button>
+        <button type="button" class="b-btn b-btn-download" id="btnExportSite">💾 Скачать готовый сайт</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Контейнер портфолио -->
+  <div id="portfolioRoot"></div>
+
+  <!-- Модальное окно редактирования кнопки-ссылки -->
+  <div class="modal-backdrop" id="linkModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeLinkModal" aria-label="Закрыть">&times;</button>
+      <span class="section-eyebrow">Настройка кнопки</span>
+      <h3 class="section-title" style="font-size:30px;margin-bottom:18px;">Ссылка для связи или портфолио</h3>
+      <form id="linkEditForm">
+        <div class="form-field" style="margin-bottom:14px;">
+          <label for="linkLabelInput">Название кнопки</label>
+          <input id="linkLabelInput" type="text" required placeholder="Например: Telegram, GitHub, Behance, Резюме" />
+        </div>
+        <div class="form-field" style="margin-bottom:20px;">
+          <label for="linkUrlInput">Ссылка (URL)</label>
+          <input id="linkUrlInput" type="text" required placeholder="https://t.me/username" />
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" id="cancelLinkModal" style="padding:11px 20px;">Отмена</button>
+          <button type="submit" class="btn btn-primary" style="padding:11px 22px;">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно успешного скачивания с инструкцией для студента -->
+  <div class="modal-backdrop" id="exportDoneModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeExportModal" aria-label="Закрыть">&times;</button>
+      <span class="section-eyebrow">Готово!</span>
+      <h3 class="section-title" style="font-size:32px;margin-bottom:14px;">Ваш сайт-портфолио скачан 🎉</h3>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin-top:0;">
+        Файл <strong>index.html</strong> уже сохранился на ваше устройство. Внутри него вшиты все ваши тексты, дизайн и фотографии (без панели конструктора).
+      </p>
+      <div class="edu-box" style="margin-bottom:18px;">
+        <h3 style="font-size:20px;margin-bottom:10px;">Как опубликовать его в интернете за 1 минуту:</h3>
+        <ul class="edu-list" style="font-size:13.5px;">
+          <li class="edu-item"><div class="edu-item-text"><strong>Способ 1 (GitHub Pages):</strong> создайте публичный репозиторий на GitHub, загрузите туда скачанный файл <code>index.html</code> и включите GitHub Pages в разделе <em>Settings → Pages</em>.</div></li>
+          <li class="edu-item"><div class="edu-item-text"><strong>Способ 2 (Netlify Drop):</strong> перетащите папку со скачанным <code>index.html</code> на сайт <em>app.netlify.com/drop</em> — вы мгновенно получите готовую ссылку для резюме.</div></li>
+          <li class="edu-item"><div class="edu-item-text"><strong>Способ 3 (Файл или PDF):</strong> отправьте сам файл HR-менеджеру в Telegram или нажмите кнопку <strong>«📄 PDF»</strong> в верхней панели, чтобы приложить портфолио к отклику.</div></li>
+        </ul>
+      </div>
+      <button type="button" class="btn btn-primary" id="okExportModal" style="width:100%;">Отлично, понятно!</button>
+    </div>
+  </div>
+
+  <!-- Лайтбокс просмотра фото -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="lightbox-content">
+      <button type="button" class="modal-close" id="closeLightboxBtn" aria-label="Закрыть" style="top:-46px;right:0;">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Toast уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /* =========================================================
+         НАСТРОЙКИ КАНАЛА (можно вписать название и ссылку на ваш ТГ-канал)
+         ========================================================= */
+      const CHANNEL_CONFIG = {
+        title: 'Конструктор портфолио',
+        subtitle: 'Собери портфолио под себя и скачай готовый сайт',
+        telegramUrl: '' // Например: 'https://t.me/your_channel'
+      };
+
+      const STORAGE_KEY = 'student_portfolio_constructor_v1';
+
+      /* =========================================================
+         ЧИСТЫЙ ШАБЛОН ПО УМОЛЧАНИЮ (ДЛЯ ЗАПОЛНЕНИЯ ПОД СЕБЯ)
+         ========================================================= */
+      function createBlankState() {
+        return {
+          hero: {
+            badge: '',
+            name: '',
+            role: '',
+            desc: '',
+            showPhoto: true,
+            photo: '',
+            tagTop: '',
+            showTagTop: true,
+            tagBottom: '',
+            showTagBottom: true,
+            ctaText: 'Связаться со мной'
+          },
+          about: {
+            lead: '',
+            eduTitle: 'Образование и курсы',
+            education: [
+              { id: uid(), place: '', details: '' }
+            ],
+            tagsTitle: 'Направления и интересы',
+            tags: [''],
+            note: '',
+            showPhotos: true,
+            photos: [
+              { id: uid(), src: '', title: '', sub: '' },
+              { id: uid(), src: '', title: '', sub: '' }
+            ]
+          },
+          advantages: {
+            enabled: true,
+            eyebrow: 'Почему со мной удобно',
+            titleMain: 'Мои',
+            titleAccent: 'сильные стороны',
+            items: [
+              { id: uid(), metric: '', title: '', text: '' },
+              { id: uid(), metric: '', title: '', text: '' },
+              { id: uid(), metric: '', title: '', text: '' }
+            ]
+          },
+          skills: {
+            hardTitle: 'Hard Skills',
+            hard: ['', '', ''],
+            softTitle: 'Soft Skills',
+            soft: ['', '', '']
+          },
+          /* По умолчанию кейсов 0 — студент сам добавляет кейсы кнопкой, если они есть */
+          cases: [],
+          /* Галерея сертификатов / визуалов — тоже опциональна */
+          gallery: {
+            eyebrow: 'Галерея работ и сертификатов',
+            titleMain: 'Примеры работ,',
+            titleAccent: 'дипломы и визуалы',
+            slides: []
+          },
+          contacts: {
+            photo: '',
+            subtitle: 'Открыт(а) к предложениям и стажировкам',
+            format: '',
+            direct: [
+              { id: uid(), label: 'Telegram', value: '' },
+              { id: uid(), label: 'Email', value: '' }
+            ],
+            socials: [
+              { id: uid(), label: 'Telegram', url: 'https://t.me/' }
+            ],
+            showForm: false
+          }
+        };
+      }
+
+      /* =========================================================
+         ПРИМЕР ЗАПОЛНЕНИЯ (ДЛЯ ВДОХНОВЕНИЯ СТУДЕНТОВ ПО КНОПКЕ «ПРИМЕР»)
+         ========================================================= */
+      function createDemoState() {
+        return {
+          hero: {
+            badge: 'Портфолио · Junior Маркетолог & Контент-мейкер',
+            name: 'Алина Соколова',
+            role: 'Начинающий digital-маркетолог и контент-специалист',
+            desc: 'Студентка 3 курса направления «Реклама и связи с общественностью». Умею исследовать аудиторию, писать живые тексты без воды, собирать лендинги и анализировать метрики. Ищу стажировку или junior-позицию, где смогу приносить пользу команде.',
+            showPhoto: true,
+            photo: '',
+            tagTop: '3 курс · Реклама и PR',
+            showTagTop: true,
+            tagBottom: 'Открыта к стажировке',
+            showTagBottom: true,
+            ctaText: 'Предложить стажировку'
+          },
+          about: {
+            lead: 'В университете я активно участвую в кейс-чемпионатах и веду соцсети студенческого медиацентра. Мне нравится соединять креатив с цифрами: сначала изучить продукт и боли аудитории, а затем предложить формат, который действительно сработает.',
+            eduTitle: 'Образование и курсы',
+            education: [
+              { id: uid(), place: 'НИУ ВШЭ', details: 'Бакалавриат «Реклама и связи с общественностью» (2024–2028)' },
+              { id: uid(), place: 'Яндекс Практикум', details: 'Интенсив «Основы интернет-маркетинга и аналитики» (2026)' }
+            ],
+            tagsTitle: 'Направления, в которых хочу развиваться',
+            tags: ['Контент-маркетинг', 'SMM и Telegram', 'EdTech и IT', 'Исследования ЦА', 'Спецпроекты'],
+            note: 'Финалистка студенческого кейс-чемпионата Changellenge и координатор университетского клуба карьеры (организовала 6 встреч с представителями индустрии).',
+            showPhotos: false,
+            photos: []
+          },
+          advantages: {
+            enabled: true,
+            eyebrow: 'Почему со мной удобно',
+            titleMain: 'Мои',
+            titleAccent: 'сильные стороны',
+            items: [
+              { id: uid(), metric: '100%', title: 'Ответственность к срокам', text: 'Веду задачи в Notion, заранее предупреждаю о статусе и сдаю материалы до дедлайна.' },
+              { id: uid(), metric: 'B2+', title: 'Английский и ресёрч', text: 'Свободно читаю зарубежные исследования, отчёты и быстро нахожу фактуру для сложных тем.' },
+              { id: uid(), metric: '360°', title: 'Текст + визуал + цифры', text: 'Могу сама написать пост, собрать аккуратные карточки в Figma и посчитать ER и конверсию.' }
+            ]
+          },
+          skills: {
+            hardTitle: 'Hard Skills',
+            hard: [
+              'Составление контент-планов и написание постов для Telegram и ВК',
+              'Анализ целевой аудитории (CustDev) и разбор конкурентов',
+              'Работа в Figma (карточки, баннеры, презентации) и Canva',
+              'Базовая веб-аналитика (Яндекс Метрика, UTM-метки, Google Таблицы)',
+              'Сборка простых лендингов на Tilda и работа с нейросетями'
+            ],
+            softTitle: 'Soft Skills',
+            soft: [
+              'Быстрая обучаемость и готовность разбираться в новых инструментах',
+              'Структурное мышление и умение аргументировать решения',
+              'Грамотная письменная и устная коммуникация',
+              'Спокойное и конструктивное отношение к правкам и фидбеку'
+            ]
+          },
+          cases: [
+            {
+              id: uid(),
+              layout: 'three-col',
+              meta: 'Осень 2026 · Студенческий медиацентр',
+              titleMain: 'Кейс №1 · Перезапуск Telegram-канала',
+              titleAccent: 'студенческого клуба',
+              about: 'Канал карьерного клуба вуза с анонсами стажировок, разборами резюме и интервью с выпускниками.',
+              tasks: 'Обновить рубрикатор, сделать визуальный шаблон карточек в Figma, выпускать 4 поста в неделю и проводить опросы аудитории.',
+              results: 'За 3 месяца аудитория выросла с 420 до 1 150 подписчиков без бюджета, средний охват поста увеличился в 2,4 раза.',
+              metrics: ['+730 подписчиков органики', 'ERR 38%', '35+ вышедших постов'],
+              linkLabel: '',
+              linkUrl: '',
+              images: []
+            }
+          ],
+          gallery: {
+            eyebrow: 'Галерея работ и сертификатов',
+            titleMain: 'Дипломы,',
+            titleAccent: 'сертификаты и визуалы',
+            slides: []
+          },
+          contacts: {
+            photo: '',
+            subtitle: 'Открыта к стажировкам и junior-вакансиям',
+            format: 'Частичная или полная занятость (от 25 ч/нед) · Москва или удалённо',
+            direct: [
+              { id: uid(), label: 'Telegram', value: '@alina_career' },
+              { id: uid(), label: 'Email', value: 'alina.sokolova@example.com' }
+            ],
+            socials: [
+              { id: uid(), label: 'Написать в Telegram', url: 'https://t.me/' },
+              { id: uid(), label: 'Резюме (Google Docs)', url: 'https://docs.google.com/' }
+            ],
+            showForm: false
+          }
+        };
+      }
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function nonEmpty(str) {
+        return String(str == null ? '' : str).trim().length > 0;
+      }
+
+      function getInitials(nameStr) {
+        const clean = String(nameStr || '').trim();
+        if (!clean) return 'ИФ';
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      /* =========================================================
+         ЗАГРУЗКА / СОХРАНЕНИЕ СОСТОЯНИЯ
+         ========================================================= */
+      let state = loadState();
+      let currentMode = 'edit'; // 'edit' | 'preview'
+      let currentSlide = 0;
+      let pendingPhotoTarget = null;
+      let editingLinkTarget = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.hero && parsed.skills && parsed.contacts) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createBlankState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Память браузера заполнена — рекомендуем скачать готовый HTML');
+        }
+      }
+
+      // Настройка шапки канала
+      const brandLink = document.getElementById('channelBrandLink');
+      document.getElementById('channelBrandTitle').textContent = CHANNEL_CONFIG.title;
+      document.getElementById('channelBrandSub').textContent = CHANNEL_CONFIG.subtitle;
+      if (CHANNEL_CONFIG.telegramUrl) {
+        brandLink.href = CHANNEL_CONFIG.telegramUrl;
+      } else {
+        brandLink.removeAttribute('href');
+        brandLink.style.cursor = 'default';
+      }
+
+      /* =========================================================
+         TOAST И КОПИРОВАНИЕ
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      window.copyText = function (text, message) {
+        if (!nonEmpty(text)) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(message || 'Скопировано!');
+          }).catch(() => fallbackCopy(text, message));
+        } else {
+          fallbackCopy(text, message);
+        }
+      };
+
+      function fallbackCopy(text, message) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(message || 'Скопировано!');
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+      }
+
+      /* =========================================================
+         ГЕНЕРАЦИЯ HTML ПОРТФОЛИО (ДЛЯ РЕДАКТОРА, ПРЕВЬЮ И ЭКСПОРТА)
+         ========================================================= */
+      function buildPortfolioHTML(forExport) {
+        const isEdit = !forExport && currentMode === 'edit';
+        const initials = getInitials(state.hero.name);
+        const displayName = nonEmpty(state.hero.name) ? state.hero.name.trim() : (isEdit ? 'Ваше Имя' : 'Портфолио');
+        const displayRole = nonEmpty(state.hero.role) ? state.hero.role.trim() : 'Персональное портфолио';
+
+        // Проверяем, какие секции реально заполнены для предпросмотра / экспорта
+        const validEdu = state.about.education.filter((e) => nonEmpty(e.place) || nonEmpty(e.details));
+        const validTags = state.about.tags.filter((t) => nonEmpty(t));
+        const validAboutPhotos = state.about.showPhotos ? state.about.photos.filter((p) => nonEmpty(p.src)) : [];
+        const hasAboutContent = nonEmpty(state.about.lead) || validEdu.length > 0 || validTags.length > 0 || nonEmpty(state.about.note) || validAboutPhotos.length > 0;
+
+        const validAdv = state.advantages.enabled
+          ? state.advantages.items.filter((a) => nonEmpty(a.metric) || nonEmpty(a.title) || nonEmpty(a.text))
+          : [];
+        const showAdvantagesSection = isEdit ? true : (state.advantages.enabled && validAdv.length > 0);
+
+        const validHard = state.skills.hard.filter((s) => nonEmpty(s));
+        const validSoft = state.skills.soft.filter((s) => nonEmpty(s));
+        const showSkillsSection = isEdit ? true : (validHard.length > 0 || validSoft.length > 0);
+
+        const showCasesSection = isEdit ? true : (state.cases.length > 0);
+        const validSlides = state.gallery.slides;
+        const showGallerySection = isEdit ? true : (validSlides.length > 0);
+
+        // Навигационные пункты (автоматически адаптируются к заполненным разделам)
+        const navItems = [];
+        if (isEdit || hasAboutContent) navItems.push({ href: '#about', label: 'Обо мне' });
+        if (showAdvantagesSection && (isEdit ? state.advantages.enabled : true)) navItems.push({ href: '#advantages', label: 'Сильные стороны' });
+        if (showSkillsSection) navItems.push({ href: '#skills', label: 'Навыки' });
+        if (state.cases.length > 0) navItems.push({ href: '#cases', label: 'Кейсы' });
+        if (validSlides.length > 0) navItems.push({ href: '#gallery', label: 'Галерея' });
+        navItems.push({ href: '#contacts', label: 'Контакты' });
+
+        const navInlineHtml = navItems.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('');
+        const navFullHtml = navItems.map((n) => `<li><a href="${n.href}" class="nav-link">${esc(n.label)}</a></li>`).join('');
+
+        // Хелпер атрибутов редактирования
+        function editAttr(path, placeholder, singleLine) {
+          if (!isEdit) return '';
+          return `contenteditable="true" spellcheck="true" data-editable="${path}" data-placeholder="${esc(placeholder)}"${singleLine ? ' data-singleline="1"' : ''}`;
+        }
+
+        // ---------- 1. HERO ----------
+        const showHeroPhotoCol = isEdit ? state.hero.showPhoto : state.hero.showPhoto;
+        const showTopTag = isEdit ? state.hero.showTagTop : (state.hero.showTagTop && nonEmpty(state.hero.tagTop));
+        const showBottomTag = isEdit ? state.hero.showTagBottom : (state.hero.showTagBottom && nonEmpty(state.hero.tagBottom));
+        const secondaryHeroHref = state.cases.length > 0 ? '#cases' : (hasAboutContent ? '#about' : '#skills');
+        const secondaryHeroText = state.cases.length > 0 ? 'Смотреть кейсы ↓' : 'Подробнее обо мне ↓';
+
+        let heroPhotoHtml = '';
+        if (showHeroPhotoCol) {
+          heroPhotoHtml = `
+            <div>
+              ${isEdit ? `
+                <div class="builder-only" style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px;">
+                  ${!state.hero.showTagTop ? `<button type="button" class="mini-ctrl-btn" data-action="restore-hero-tag" data-pos="top">+ Верхняя плашка</button>` : ''}
+                  ${!state.hero.showTagBottom ? `<button type="button" class="mini-ctrl-btn" data-action="restore-hero-tag" data-pos="bottom">+ Нижняя плашка</button>` : ''}
+                  <button type="button" class="mini-ctrl-btn" data-action="toggle-hero-photo">Скрыть блок фото</button>
+                </div>
+              ` : ''}
+              <div class="hero-photo-wrap">
+                ${showTopTag ? `
+                  <div class="hero-float-tag hero-tag-top">
+                    <span ${editAttr('hero.tagTop', 'Ваш вуз / курс', true)}>${esc(state.hero.tagTop)}</span>
+                    ${isEdit ? `<button type="button" class="item-del-btn builder-only" style="width:18px;height:18px;font-size:11px;" data-action="hide-hero-tag" data-pos="top" title="Скрыть плашку">&times;</button>` : ''}
+                  </div>
+                ` : ''}
+                ${showBottomTag ? `
+                  <div class="hero-float-tag hero-tag-bottom">
+                    <span ${editAttr('hero.tagBottom', 'Статус / опыт', true)}>${esc(state.hero.tagBottom)}</span>
+                    ${isEdit ? `<button type="button" class="item-del-btn builder-only" style="width:18px;height:18px;font-size:11px;" data-action="hide-hero-tag" data-pos="bottom" title="Скрыть плашку">&times;</button>` : ''}
+                  </div>
+                ` : ''}
+
+                <div class="photo-slot hero-photo-slot ${nonEmpty(state.hero.photo) ? 'has-photo' : ''}" data-lightbox-caption="${esc(displayName)}">
+                  ${nonEmpty(state.hero.photo)
+                    ? `<img src="${state.hero.photo}" alt="${esc(displayName)}" />`
+                    : `<div class="slot-placeholder">
+                         <div class="slot-monogram-big" data-sync-monogram>${esc(initials)}</div>
+                         ${isEdit
+                           ? `<p class="slot-title">Ваше главное фото</p><p class="slot-hint">Нажмите кнопку ниже, чтобы загрузить свой портрет (необязательно)</p>`
+                           : `<p class="slot-title">${esc(displayName)}</p><p class="slot-hint">${esc(displayRole)}</p>`}
+                       </div>`
+                  }
+                  ${isEdit ? `
+                    <div class="photo-edit-overlay builder-only">
+                      <button type="button" class="slot-upload-btn" data-upload-target="hero.photo">📷 Загрузить фото</button>
+                      ${nonEmpty(state.hero.photo) ? `<button type="button" class="slot-reset-btn" data-reset-target="hero.photo">Удалить фото</button>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (isEdit) {
+          heroPhotoHtml = `
+            <div class="builder-only section-hidden-placeholder">
+              <span>Блок с главным фото скрыт</span>
+              <button type="button" class="mini-ctrl-btn" data-action="toggle-hero-photo">+ Показать блок фото</button>
+            </div>
+          `;
+        }
+
+        // ---------- 2. О СЕБЕ ----------
+        const eduListToRender = isEdit ? state.about.education : validEdu;
+        const tagsToRender = isEdit ? state.about.tags : validTags;
+        const aboutPhotosToRender = isEdit ? (state.about.showPhotos ? state.about.photos : []) : validAboutPhotos;
+        const aboutHasRightPhotos = isEdit ? state.about.showPhotos : (validAboutPhotos.length > 0);
+
+        const eduHtml = (isEdit || eduListToRender.length > 0) ? `
+          <div class="edu-box">
+            <h3 ${editAttr('about.eduTitle', 'Образование и курсы', true)}>${esc(state.about.eduTitle)}</h3>
+            <ul class="edu-list">
+              ${eduListToRender.map((item, idx) => `
+                <li class="edu-item">
+                  <div class="edu-item-text">
+                    <span class="edu-place" ${editAttr(`about.education.${idx}.place`, 'Вуз, школа или платформа', true)}>${esc(item.place)}</span>${(isEdit || (nonEmpty(item.place) && nonEmpty(item.details))) ? ' — ' : ''}<span ${editAttr(`about.education.${idx}.details`, 'Факультет / курс и годы обучения', true)}>${esc(item.details)}</span>
+                  </div>
+                  ${isEdit ? `<button type="button" class="item-del-btn builder-only" data-action="del-edu" data-index="${idx}" title="Удалить строку">&times;</button>` : ''}
+                </li>
+              `).join('')}
+            </ul>
+            ${isEdit ? `<div class="builder-only" style="margin-top:14px;"><button type="button" class="item-add-btn" data-action="add-edu">+ Добавить образование или курс</button></div>` : ''}
+          </div>
+        ` : '';
+
+        const tagsHtml = (isEdit || tagsToRender.length > 0) ? `
+          <div>
+            <h3 class="niches-title" ${editAttr('about.tagsTitle', 'Направления и сферы интересов', true)}>${esc(state.about.tagsTitle)}</h3>
+            <div class="tags-wrap">
+              ${tagsToRender.map((tag, idx) => `
+                <span class="tag-pill">
+                  <span ${editAttr(`about.tags.${idx}`, 'Направление', true)}>${esc(tag)}</span>
+                  ${isEdit ? `<button type="button" class="item-del-btn builder-only" style="width:18px;height:18px;font-size:11px;" data-action="del-tag" data-index="${idx}" title="Удалить тег">&times;</button>` : ''}
+                </span>
+              `).join('')}
+              ${isEdit ? `<button type="button" class="item-add-btn builder-only" style="padding:6px 12px;border-radius:999px;" data-action="add-tag">+ Тег</button>` : ''}
+            </div>
+          </div>
+        ` : '';
+
+        const noteHtml = (isEdit || nonEmpty(state.about.note)) ? `
+          <p class="about-note" ${editAttr('about.note', 'Дополнительные достижения: хакатоны, стипендии, волонтёрство, студорганизации, стажировки или рекомендации (если оставить пустым — скроется).', false)}>${esc(state.about.note)}</p>
+        ` : '';
+
+        let aboutRightColHtml = '';
+        if (aboutHasRightPhotos) {
+          aboutRightColHtml = `
+            <div>
+              ${isEdit ? `
+                <div class="builder-only" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:12.5px;color:var(--ink-muted);">Фото-карточки (пустые карточки скроются на готовом сайте)</span>
+                  <div style="display:flex;gap:6px;">
+                    ${state.about.photos.length < 4 ? `<button type="button" class="mini-ctrl-btn" data-action="add-about-photo">+ Карточка</button>` : ''}
+                    <button type="button" class="mini-ctrl-btn" data-action="toggle-about-photos">Скрыть фото-сетку</button>
+                  </div>
+                </div>
+              ` : ''}
+              <div class="about-photos-grid">
+                ${aboutPhotosToRender.map((p, idx) => `
+                  <div class="about-photo-card">
+                    ${isEdit ? `<button type="button" class="item-del-btn card-corner-del builder-only" data-action="del-about-photo" data-index="${idx}" title="Удалить карточку">&times;</button>` : ''}
+                    <div class="photo-slot about-photo-slot ${nonEmpty(p.src) ? 'has-photo' : ''}" data-lightbox-caption="${esc(p.title)}">
+                      ${nonEmpty(p.src)
+                        ? `<img src="${p.src}" alt="${esc(p.title || 'Фото')}" />`
+                        : `<div class="slot-placeholder" style="padding:16px;">
+                             <p class="slot-title" style="font-size:18px;">Фото 0${idx + 1}</p>
+                             <p class="slot-hint">Рабочий процесс, учёба или мероприятие</p>
+                           </div>`
+                      }
+                      ${isEdit ? `
+                        <div class="photo-edit-overlay builder-only">
+                          <button type="button" class="slot-upload-btn" data-upload-target="about.photos.${idx}.src">📷 Выбрать фото</button>
+                          ${nonEmpty(p.src) ? `<button type="button" class="slot-reset-btn" data-reset-target="about.photos.${idx}.src">Сбросить</button>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                    ${(isEdit || nonEmpty(p.title) || nonEmpty(p.sub)) ? `
+                      <div class="about-photo-caption">
+                        <div ${editAttr(`about.photos.${idx}.title`, 'Короткая подпись', true)}>${esc(p.title)}</div>
+                        ${(isEdit || nonEmpty(p.sub)) ? `<span class="about-photo-sub" ${editAttr(`about.photos.${idx}.sub`, 'Деталь / мероприятие', true)}>${esc(p.sub)}</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (isEdit) {
+          aboutRightColHtml = `
+            <div class="builder-only section-hidden-placeholder">
+              <span>Фото-сетка в разделе «О себе» скрыта</span>
+              <button type="button" class="mini-ctrl-btn" data-action="toggle-about-photos">+ Включить фото-сетку</button>
+            </div>
+          `;
+        }
+
+        const aboutSectionHtml = (isEdit || hasAboutContent) ? `
+          <section id="about">
+            <div class="container about-grid ${(!aboutHasRightPhotos && !isEdit) ? 'single-col' : ''}">
+              <div>
+                <span class="section-eyebrow">Знакомство</span>
+                <h2 class="section-title marker-double">О <em>себе</em></h2>
+                ${(isEdit || nonEmpty(state.about.lead)) ? `
+                  <p class="about-lead" ${editAttr('about.lead', 'Расскажите о себе: где и на кого учитесь, почему выбрали эту сферу, какой подход используете в задачах и что вам особенно интересно.', false)}>${esc(state.about.lead)}</p>
+                ` : ''}
+                ${eduHtml}
+                ${tagsHtml}
+                ${noteHtml}
+              </div>
+              ${aboutRightColHtml}
+            </div>
+          </section>
+        ` : '';
+
+        // ---------- 3. СИЛЬНЫЕ СТОРОНЫ (КРУГИ) ----------
+        let advantagesSectionHtml = '';
+        if (showAdvantagesSection) {
+          if (isEdit && !state.advantages.enabled) {
+            advantagesSectionHtml = `
+              <section id="advantages" class="builder-only">
+                <div class="container">
+                  <div class="section-hidden-placeholder">
+                    <span>Секция «Сильные стороны (3 круга)» скрыта и не попадёт на итоговый сайт</span>
+                    <button type="button" class="mini-ctrl-btn" data-action="toggle-advantages">+ Включить секцию</button>
+                  </div>
+                </div>
+              </section>
+            `;
+          } else {
+            const advList = isEdit ? state.advantages.items : validAdv;
+            advantagesSectionHtml = `
+              <section id="advantages">
+                <div class="container">
+                  ${isEdit ? `
+                    <div class="section-admin-bar builder-only">
+                      <span>Блок сильных сторон (незаполненные круги скроются автоматически)</span>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        ${state.advantages.items.length < 4 ? `<button type="button" class="mini-ctrl-btn" data-action="add-adv">+ Добавить круг</button>` : ''}
+                        <button type="button" class="mini-ctrl-btn" data-action="toggle-advantages">Скрыть секцию</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                  <div class="marker-full">
+                    <span class="section-eyebrow" ${editAttr('advantages.eyebrow', 'Почему со мной удобно', true)}>${esc(state.advantages.eyebrow)}</span>
+                    <h2 class="section-title">
+                      <span ${editAttr('advantages.titleMain', 'Мои', true)}>${esc(state.advantages.titleMain)}</span>
+                      <em ${editAttr('advantages.titleAccent', 'сильные стороны', true)}>${esc(state.advantages.titleAccent)}</em>
+                    </h2>
+                  </div>
+
+                  <div class="advantages-grid">
+                    ${advList.map((adv, idx) => `
+                      <div class="adv-item">
+                        ${(isEdit && state.advantages.items.length > 1) ? `<button type="button" class="item-del-btn builder-only" style="position:absolute;top:0;right:12%;" data-action="del-adv" data-index="${idx}" title="Удалить круг">&times;</button>` : ''}
+                        <div class="adv-circle adv-circle-${(idx % 3) + 1}">
+                          <span class="adv-metric" ${editAttr(`advantages.items.${idx}.metric`, idx === 0 ? '100%' : idx === 1 ? 'B2' : '360°', true)}>${esc(adv.metric)}</span>
+                        </div>
+                        <h3 class="adv-title" ${editAttr(`advantages.items.${idx}.title`, 'Сильная сторона', true)}>${esc(adv.title)}</h3>
+                        <p class="adv-text" ${editAttr(`advantages.items.${idx}.text`, 'Коротко опишите ваше преимущество: опыт, подход, скорость обучения или владение инструментами.', false)}>${esc(adv.text)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </section>
+            `;
+          }
+        }
+
+        // ---------- 4. HARD & SOFT SKILLS ----------
+        let skillsSectionHtml = '';
+        if (showSkillsSection) {
+          const hardList = isEdit ? state.skills.hard : validHard;
+          const softList = isEdit ? state.skills.soft : validSoft;
+          skillsSectionHtml = `
+            <section id="skills">
+              <div class="container">
+                <div class="skills-grid">
+                  ${(isEdit || hardList.length > 0) ? `
+                    <div class="card skill-card">
+                      <h2 class="skill-heading hard" ${editAttr('skills.hardTitle', 'Hard Skills', true)}>${esc(state.skills.hardTitle)}</h2>
+                      <ul class="skill-list">
+                        ${hardList.map((sk, idx) => `
+                          <li class="skill-item">
+                            <span class="skill-text" data-skill-kind="hard" data-skill-idx="${idx}" ${editAttr(`skills.hard.${idx}`, 'Профессиональный навык, программа или технология (Enter — новая строка)', true)}>${esc(sk)}</span>
+                            ${isEdit ? `<button type="button" class="item-del-btn builder-only" data-action="del-skill" data-kind="hard" data-index="${idx}" title="Удалить навык">&times;</button>` : ''}
+                          </li>
+                        `).join('')}
+                      </ul>
+                      ${isEdit ? `<button type="button" class="item-add-btn builder-only" data-action="add-skill" data-kind="hard">+ Добавить Hard Skill</button>` : ''}
+                    </div>
+                  ` : ''}
+
+                  ${(isEdit || softList.length > 0) ? `
+                    <div class="card skill-card">
+                      <h2 class="skill-heading soft" ${editAttr('skills.softTitle', 'Soft Skills', true)}>${esc(state.skills.softTitle)}</h2>
+                      <ul class="skill-list">
+                        ${softList.map((sk, idx) => `
+                          <li class="skill-item soft-bullet">
+                            <span class="skill-text" data-skill-kind="soft" data-skill-idx="${idx}" ${editAttr(`skills.soft.${idx}`, 'Личное качество, коммуникация или работа в команде (Enter — новая строка)', true)}>${esc(sk)}</span>
+                            ${isEdit ? `<button type="button" class="item-del-btn builder-only" data-action="del-skill" data-kind="soft" data-index="${idx}" title="Удалить навык">&times;</button>` : ''}
+                          </li>
+                        `).join('')}
+                      </ul>
+                      ${isEdit ? `<button type="button" class="item-add-btn builder-only" data-action="add-skill" data-kind="soft">+ Добавить Soft Skill</button>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </section>
+          `;
+        }
+
+        // ---------- 5. КЕЙСЫ И ПРОЕКТЫ ----------
+        let casesSectionHtml = '';
+        if (showCasesSection) {
+          if (state.cases.length === 0 && isEdit) {
+            casesSectionHtml = `
+              <section id="cases" class="builder-only">
+                <div class="container">
+                  <div class="cases-empty-card">
+                    <span class="section-eyebrow">Кейсы и проекты · По желанию</span>
+                    <h2 class="section-title" style="font-size:36px;margin-bottom:12px;">Добавьте свои <em>кейсы или учебные проекты</em></h2>
+                    <p style="color:var(--ink-soft);max-width:580px;margin:0 auto 24px;font-size:15px;">
+                      Нет коммерческого опыта? Подойдёт курсовой проект, кейс-чемпионат, хакатон, пет-проект или волонтёрство. А если кейсов пока совсем нет — просто оставьте блок пустым: <strong>на готовом сайте он автоматически скроется</strong>.
+                    </p>
+                    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary" data-action="add-case" data-layout="three-col">+ Добавить подробный кейс (О проекте · Задачи · Результат)</button>
+                      <button type="button" class="btn btn-secondary" data-action="add-case" data-layout="metrics">+ Добавить кейс с цифрами</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            `;
+          } else if (state.cases.length > 0) {
+            const renderedCases = state.cases.map((c, cIdx) => {
+              const adminControls = isEdit ? `
+                <div class="section-admin-bar builder-only">
+                  <strong>Кейс #${cIdx + 1}</strong>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="mini-ctrl-btn" data-action="switch-case-layout" data-cidx="${cIdx}">
+                      ⇄ Формат: ${c.layout === 'three-col' ? '3 карточки' : 'Описание + цифры'}
+                    </button>
+                    ${c.images.length < 3 ? `<button type="button" class="mini-ctrl-btn" data-action="add-case-img" data-cidx="${cIdx}">+ Картинка (${c.images.length}/3)</button>` : ''}
+                    <button type="button" class="mini-ctrl-btn" data-action="edit-case-link" data-cidx="${cIdx}">${nonEmpty(c.linkUrl) ? '🔗 Изменить ссылку' : '+ Ссылка на проект'}</button>
+                    ${cIdx > 0 ? `<button type="button" class="mini-ctrl-btn" data-action="move-case" data-cidx="${cIdx}" data-dir="-1" title="Выше">↑</button>` : ''}
+                    ${cIdx < state.cases.length - 1 ? `<button type="button" class="mini-ctrl-btn" data-action="move-case" data-cidx="${cIdx}" data-dir="1" title="Ниже">↓</button>` : ''}
+                    <button type="button" class="mini-ctrl-btn danger" data-action="del-case" data-cidx="${cIdx}">🗑 Удалить кейс</button>
+                  </div>
+                </div>
+              ` : '';
+
+              const projectLinkHtml = nonEmpty(c.linkUrl) ? `
+                <div style="margin-top:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <a href="${esc(c.linkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:12px 22px;">
+                    ${esc(nonEmpty(c.linkLabel) ? c.linkLabel : 'Смотреть проект ↗')}
+                  </a>
+                  ${isEdit ? `<button type="button" class="mini-ctrl-btn danger builder-only" data-action="remove-case-link" data-cidx="${cIdx}">Убрать ссылку</button>` : ''}
+                </div>
+              ` : '';
+
+              const imgsToShow = isEdit ? c.images : c.images.filter((im) => nonEmpty(im.src));
+
+              if (c.layout === 'metrics') {
+                const mainImg = c.images[0];
+                const hasMainImg = mainImg && (isEdit || nonEmpty(mainImg.src));
+                const validMetrics = isEdit ? c.metrics : c.metrics.filter((m) => nonEmpty(m));
+
+                return `
+                  <section id="${cIdx === 0 ? 'cases' : 'case-' + (cIdx + 1)}">
+                    <div class="container">
+                      ${adminControls}
+                      <div class="case2-grid ${!hasMainImg ? 'no-visual' : ''}">
+                        <div>
+                          ${(isEdit || nonEmpty(c.meta)) ? `<span class="case-meta-badge" ${editAttr(`cases.${cIdx}.meta`, 'Период · Ваша роль (например: Весна 2026 · Учебный проект)', true)}>${esc(c.meta)}</span><br/>` : ''}
+                          <h2 class="section-title marker-short">
+                            <span ${editAttr(`cases.${cIdx}.titleMain`, `Кейс №${cIdx + 1} · Название проекта`, true)}>${esc(c.titleMain)}</span>
+                            <em ${editAttr(`cases.${cIdx}.titleAccent`, 'или компании', true)}>${esc(c.titleAccent)}</em>
+                          </h2>
+                          <p class="about-lead" ${editAttr(`cases.${cIdx}.about`, 'Опишите задачу, что именно вы сделали в рамках проекта, какие инструменты использовали и какого результата добились.', false)}>${esc(c.about)}</p>
+
+                          ${(isEdit || validMetrics.length > 0) ? `
+                            <div class="metrics-grid">
+                              ${validMetrics.map((m, mIdx) => `
+                                <div class="metric-pill">
+                                  <span ${editAttr(`cases.${cIdx}.metrics.${mIdx}`, 'Цифра / результат', true)}>${esc(m)}</span>
+                                  ${isEdit ? `<button type="button" class="item-del-btn builder-only" style="width:18px;height:18px;font-size:11px;" data-action="del-case-metric" data-cidx="${cIdx}" data-midx="${mIdx}">&times;</button>` : ''}
+                                </div>
+                              `).join('')}
+                              ${isEdit ? `<button type="button" class="item-add-btn builder-only" data-action="add-case-metric" data-cidx="${cIdx}">+ Метрика</button>` : ''}
+                            </div>
+                          ` : ''}
+
+                          ${projectLinkHtml}
+                        </div>
+
+                        ${hasMainImg ? `
+                          <div style="position:relative;">
+                            ${isEdit ? `<button type="button" class="item-del-btn card-corner-del builder-only" data-action="del-case-img" data-cidx="${cIdx}" data-iidx="0" title="Убрать картинку">&times;</button>` : ''}
+                            <div class="photo-slot case-main-slot ${nonEmpty(mainImg.src) ? 'has-photo' : ''}" data-lightbox-caption="${esc(mainImg.caption || c.titleMain)}">
+                              ${nonEmpty(mainImg.src)
+                                ? `<img src="${mainImg.src}" alt="${esc(c.titleMain)}" />`
+                                : `<div class="slot-placeholder">
+                                     <p class="slot-title">Визуал проекта</p>
+                                     <p class="slot-hint">Скриншот работы, презентации, дизайна или мероприятия</p>
+                                   </div>`
+                              }
+                              ${isEdit ? `
+                                <div class="photo-edit-overlay builder-only">
+                                  <button type="button" class="slot-upload-btn" data-upload-target="cases.${cIdx}.images.0.src">📷 Выбрать фото</button>
+                                  ${nonEmpty(mainImg.src) ? `<button type="button" class="slot-reset-btn" data-reset-target="cases.${cIdx}.images.0.src">Сбросить</button>` : ''}
+                                </div>
+                              ` : ''}
+                            </div>
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </section>
+                `;
+              }
+
+              // layout === 'three-col'
+              return `
+                <section id="${cIdx === 0 ? 'cases' : 'case-' + (cIdx + 1)}">
+                  <div class="container">
+                    ${adminControls}
+                    <div class="marker-full">
+                      ${(isEdit || nonEmpty(c.meta)) ? `<span class="case-meta-badge" ${editAttr(`cases.${cIdx}.meta`, 'Период · Роль в проекте', true)}>${esc(c.meta)}</span><br/>` : ''}
+                      <h2 class="section-title">
+                        <span ${editAttr(`cases.${cIdx}.titleMain`, `Кейс №${cIdx + 1} · Название проекта`, true)}>${esc(c.titleMain)}</span>
+                        <em ${editAttr(`cases.${cIdx}.titleAccent`, 'или бренда', true)}>${esc(c.titleAccent)}</em>
+                      </h2>
+                    </div>
+
+                    <div class="case1-text-grid">
+                      <div class="case-info-card">
+                        <p class="case-info-label">01 / О проекте</p>
+                        <p ${editAttr(`cases.${cIdx}.about`, 'Что это за проект, продукт, мероприятие или учебная задача.', false)}>${esc(c.about)}</p>
+                      </div>
+                      <div class="case-info-card">
+                        <p class="case-info-label">02 / Мои задачи</p>
+                        <p ${editAttr(`cases.${cIdx}.tasks`, 'Что конкретно входило в вашу зону ответственности и какие инструменты применяли.', false)}>${esc(c.tasks)}</p>
+                      </div>
+                      <div class="case-info-card">
+                        <p class="case-info-label">03 / Результаты</p>
+                        <p ${editAttr(`cases.${cIdx}.results`, 'Какой итог получили: цифры, выводы, оценка жюри/заказчика или готовый продукт.', false)}>${esc(c.results)}</p>
+                      </div>
+                    </div>
+
+                    ${imgsToShow.length > 0 ? `
+                      <div class="case-cards-grid">
+                        ${c.images.map((im, iIdx) => {
+                          if (!isEdit && !nonEmpty(im.src)) return '';
+                          return `
+                            <figure class="visual-figure">
+                              ${isEdit ? `<button type="button" class="item-del-btn card-corner-del builder-only" data-action="del-case-img" data-cidx="${cIdx}" data-iidx="${iIdx}" title="Удалить картинку">&times;</button>` : ''}
+                              <div class="photo-slot visual-slot-square ${nonEmpty(im.src) ? 'has-photo' : ''}" data-lightbox-caption="${esc(im.caption)}">
+                                ${nonEmpty(im.src)
+                                  ? `<img src="${im.src}" alt="${esc(im.caption || 'Иллюстрация кейса')}" />`
+                                  : `<div class="slot-placeholder">
+                                       <p class="slot-title">Иллюстрация 0${iIdx + 1}</p>
+                                       <p class="slot-hint">Загрузите скриншот или фото проекта</p>
+                                     </div>`
+                                }
+                                ${isEdit ? `
+                                  <div class="photo-edit-overlay builder-only">
+                                    <button type="button" class="slot-upload-btn" data-upload-target="cases.${cIdx}.images.${iIdx}.src">📷 Выбрать фото</button>
+                                    ${nonEmpty(im.src) ? `<button type="button" class="slot-reset-btn" data-reset-target="cases.${cIdx}.images.${iIdx}.src">Сбросить</button>` : ''}
+                                  </div>
+                                ` : ''}
+                              </div>
+                              ${(isEdit || nonEmpty(im.caption)) ? `<figcaption class="visual-caption" ${editAttr(`cases.${cIdx}.images.${iIdx}.caption`, 'Подпись к иллюстрации', true)}>${esc(im.caption)}</figcaption>` : ''}
+                            </figure>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+
+                    ${projectLinkHtml}
+                  </div>
+                </section>
+              `;
+            }).join('');
+
+            const addMoreCasesBar = isEdit ? `
+              <div class="container builder-only" style="padding-bottom:36px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                <button type="button" class="item-add-btn" data-action="add-case" data-layout="three-col">+ Добавить ещё кейс (3 колонки)</button>
+                <button type="button" class="item-add-btn" data-action="add-case" data-layout="metrics">+ Добавить ещё кейс (с метриками)</button>
+              </div>
+            ` : '';
+
+            casesSectionHtml = renderedCases + addMoreCasesBar;
+          }
+        }
+
+        // ---------- 6. ГАЛЕРЕЯ / СЕРТИФИКАТЫ ----------
+        let gallerySectionHtml = '';
+        if (showGallerySection) {
+          if (validSlides.length === 0 && isEdit) {
+            gallerySectionHtml = `
+              <section id="gallery" class="builder-only">
+                <div class="container">
+                  <div class="section-hidden-placeholder">
+                    <span><strong>Галерея работ и сертификатов (необязательно):</strong> добавьте слайды, если хотите показать дипломы курсов, визуалы или скриншоты работ.</span>
+                    <button type="button" class="item-add-btn" data-action="add-slide">+ Добавить слайд в галерею</button>
+                  </div>
+                </div>
+              </section>
+            `;
+          } else if (validSlides.length > 0) {
+            if (currentSlide >= validSlides.length) currentSlide = 0;
+            gallerySectionHtml = `
+              <section id="gallery">
+                <div class="container">
+                  ${isEdit ? `
+                    <div class="section-admin-bar builder-only">
+                      <span>Слайдер работ и сертификатов (${validSlides.length} шт.)</span>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="mini-ctrl-btn" data-action="add-slide">+ Добавить слайд</button>
+                        <button type="button" class="mini-ctrl-btn danger" data-action="del-current-slide">🗑 Удалить текущий слайд</button>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <div class="marker-full">
+                    <span class="section-eyebrow" ${editAttr('gallery.eyebrow', 'Галерея работ и сертификатов', true)}>${esc(state.gallery.eyebrow)}</span>
+                    <h2 class="section-title">
+                      <span ${editAttr('gallery.titleMain', 'Примеры работ,', true)}>${esc(state.gallery.titleMain)}</span>
+                      <em ${editAttr('gallery.titleAccent', 'дипломы и визуалы', true)}>${esc(state.gallery.titleAccent)}</em>
+                    </h2>
+                  </div>
+
+                  <div class="slider-shell">
+                    ${validSlides.length > 1 ? `<button type="button" class="slider-arrow" id="prevSlide" aria-label="Предыдущий слайд">&lt;</button>` : ''}
+                    <div class="slider-viewport" id="sliderViewport">
+                      <div class="slider-track" id="sliderTrack" style="transform:translateX(-${currentSlide * 100}%);">
+                        ${validSlides.map((sl, sIdx) => `
+                          <div class="slide-item">
+                            <div class="photo-slot slide-slot ${nonEmpty(sl.src) ? 'has-photo' : ''}" data-lightbox-caption="${esc(sl.title)}">
+                              ${nonEmpty(sl.src)
+                                ? `<img src="${sl.src}" alt="${esc(sl.title || 'Слайд')}" />`
+                                : `<div class="slot-placeholder">
+                                     <p class="slot-title">Слайд 0${sIdx + 1}</p>
+                                     <p class="slot-hint">Загрузите сертификат, диплом, презентацию или дизайн (16:9)</p>
+                                   </div>`
+                              }
+                              ${isEdit ? `
+                                <div class="photo-edit-overlay builder-only">
+                                  <button type="button" class="slot-upload-btn" data-upload-target="gallery.slides.${sIdx}.src">📷 Загрузить изображение</button>
+                                  ${nonEmpty(sl.src) ? `<button type="button" class="slot-reset-btn" data-reset-target="gallery.slides.${sIdx}.src">Сбросить</button>` : ''}
+                                </div>
+                              ` : ''}
+                            </div>
+                            <div class="slide-info">
+                              <div style="width:100%;">
+                                ${(isEdit || nonEmpty(sl.cat)) ? `<span class="slide-cat" ${editAttr(`gallery.slides.${sIdx}.cat`, 'Категория (Сертификат / Дизайн / Проект)', true)}>${esc(sl.cat)}</span>` : ''}
+                                <h3 class="slide-title" ${editAttr(`gallery.slides.${sIdx}.title`, 'Название работы или сертификата', true)}>${esc(sl.title)}</h3>
+                                ${(isEdit || nonEmpty(sl.desc)) ? `<p class="slide-desc" ${editAttr(`gallery.slides.${sIdx}.desc`, 'Краткое пояснение к слайду', false)}>${esc(sl.desc)}</p>` : ''}
+                              </div>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                    ${validSlides.length > 1 ? `<button type="button" class="slider-arrow" id="nextSlide" aria-label="Следующий слайд">&gt;</button>` : ''}
+                  </div>
+
+                  ${validSlides.length > 1 ? `
+                    <div class="slider-dots" id="sliderDots">
+                      ${validSlides.map((_, dIdx) => `<button type="button" class="slider-dot ${dIdx === currentSlide ? 'active' : ''}" data-slide-to="${dIdx}" aria-label="Слайд ${dIdx + 1}"></button>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </section>
+            `;
+          }
+        }
+
+        // ---------- 7. КОНТАКТЫ ----------
+        const validDirect = state.contacts.direct.filter((d) => nonEmpty(d.value));
+        const directToRender = isEdit ? state.contacts.direct : validDirect;
+        const avatarPhoto = nonEmpty(state.contacts.photo) ? state.contacts.photo : state.hero.photo;
+
+        // Поиск email для формы mailto и футера
+        const emailEntry = state.contacts.direct.find((d) => /@/.test(d.value) && /\./.test(d.value));
+        const targetEmail = emailEntry ? emailEntry.value.trim() : '';
+        const footerContactsSummary = validDirect.map((d) => d.value.trim()).slice(0, 2).join(' · ');
+
+        const contactsSectionHtml = `
+          <section id="contacts">
+            <div class="container contacts-wrap">
+              <h2 class="section-title marker-center">Контакты</h2>
+
+              <div class="contact-avatar-ring">
+                <div class="photo-slot contact-avatar-slot ${nonEmpty(avatarPhoto) ? 'has-photo' : ''}" data-lightbox-caption="${esc(displayName)}">
+                  ${nonEmpty(avatarPhoto)
+                    ? `<img src="${avatarPhoto}" alt="${esc(displayName)}" />`
+                    : `<div class="slot-placeholder" style="padding:12px;">
+                         <div class="slot-monogram-big" style="width:68px;height:68px;font-size:26px;margin-bottom:0;" data-sync-monogram>${esc(initials)}</div>
+                       </div>`
+                  }
+                  ${isEdit ? `
+                    <div class="photo-edit-overlay builder-only">
+                      <button type="button" class="slot-upload-btn" style="padding:7px 12px;font-size:11.5px;" data-upload-target="contacts.photo">📷 Фото</button>
+                      ${nonEmpty(state.contacts.photo) ? `<button type="button" class="slot-reset-btn" data-reset-target="contacts.photo">Сброс</button>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <h3 class="contact-subtitle marker-center" ${editAttr('contacts.subtitle', 'Открыт(а) к предложениям и стажировкам', true)}>${esc(state.contacts.subtitle)}</h3>
+              ${(isEdit || nonEmpty(state.contacts.format)) ? `
+                <p class="contact-format" ${editAttr('contacts.format', 'Желаемый формат: полная / частичная занятость, стажировка · Ваш город / удалённо', true)}>${esc(state.contacts.format)}</p>
+              ` : ''}
+
+              ${(isEdit || directToRender.length > 0) ? `
+                <div class="contact-direct-list">
+                  ${directToRender.map((d, idx) => isEdit ? `
+                    <div class="contact-row-edit">
+                      <div class="copy-contact-btn" style="cursor:default;">
+                        <span class="copy-contact-label" ${editAttr(`contacts.direct.${idx}.label`, 'Тип (Telegram / Email)', true)}>${esc(d.label)}</span>:
+                        <span ${editAttr(`contacts.direct.${idx}.value`, '@username или почта', true)}>${esc(d.value)}</span>
+                      </div>
+                      <button type="button" class="item-del-btn builder-only" data-action="del-direct" data-index="${idx}" title="Удалить контакт">&times;</button>
+                    </div>
+                  ` : `
+                    <button type="button" class="copy-contact-btn" onclick="copyText('${esc(d.value.replace(/'/g, "\\'"))}', '${esc((d.label || 'Контакт') + ' скопирован!')}')">
+                      ${nonEmpty(d.label) ? `<span class="copy-contact-label">${esc(d.label)}:</span>` : ''}${esc(d.value)}
+                    </button>
+                  `).join('')}
+                  ${isEdit ? `<button type="button" class="item-add-btn builder-only" data-action="add-direct">+ Добавить контакт (Телефон, Email, Telegram)</button>` : ''}
+                </div>
+              ` : ''}
+
+              ${(isEdit || state.contacts.socials.length > 0) ? `
+                <div class="social-row">
+                  ${state.contacts.socials.map((s, idx) => `
+                    <span class="social-pill-wrap">
+                      <a href="${esc(s.url || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ${isEdit ? `data-action="edit-social" data-index="${idx}" title="Нажмите, чтобы изменить название и ссылку"` : ''}>
+                        ${esc(s.label || 'Ссылка')} ${isEdit ? '⚙️' : '↗'}
+                      </a>
+                      ${isEdit ? `<button type="button" class="item-del-btn builder-only" data-action="del-social" data-index="${idx}" title="Удалить кнопку">&times;</button>` : ''}
+                    </span>
+                  `).join('')}
+                  ${isEdit ? `<button type="button" class="item-add-btn builder-only" data-action="add-social">+ Добавить кнопку-ссылку (ТГ, ВК, GitHub, Резюме)</button>` : ''}
+                </div>
+              ` : ''}
+
+              ${isEdit ? `
+                <div class="builder-only" style="margin-bottom:16px;">
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-soft);cursor:pointer;background:var(--surface-beige);padding:8px 16px;border-radius:12px;border:1px solid var(--border);">
+                    <input type="checkbox" id="toggleContactFormChk" ${state.contacts.showForm ? 'checked' : ''} />
+                    Показывать форму быстрой отправки письма на Email
+                  </label>
+                </div>
+              ` : ''}
+
+              ${state.contacts.showForm ? `
+                <div class="contact-form-card">
+                  <form id="contactForm" data-mailto="${esc(targetEmail)}">
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label for="fName">Ваше имя</label>
+                        <input id="fName" type="text" required placeholder="Например, Мария" />
+                      </div>
+                      <div class="form-field">
+                        <label for="fContact">Telegram или Email для ответа</label>
+                        <input id="fContact" type="text" required placeholder="@username или mail@company.ru" />
+                      </div>
+                    </div>
+                    <div class="form-field" style="margin-bottom:18px;">
+                      <label for="fMessage">Сообщение или предложение</label>
+                      <textarea id="fMessage" required placeholder="Расскажите о вакансии, стажировке или задаче..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Написать сообщение</button>
+                  </form>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+
+        // ---------- СБОРКА ВСЕЙ СТРАНИЦЫ ----------
+        return `
           <header class="site-header">
             <div class="container header-inner">
               <a href="#top" class="brand" aria-label="На главную">
-                <span class="brand-monogram" data-sync-monogram>ИФ</span>
+                <span class="brand-monogram" data-sync-monogram>${esc(initials)}</span>
                 <span class="brand-text">
-                  <span class="brand-name" data-sync-name>Портфолио</span>
+                  <span class="brand-name" data-sync-name>${esc(displayName)}</span>
                   <span class="brand-bar"></span>
                 </span>
               </a>
 
               <nav class="header-nav-inline" aria-label="Быстрая навигация">
-                <a href="#contacts">Контакты</a>
+                ${navInlineHtml}
               </nav>
 
               <button type="button" class="burger-btn" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
@@ -1909,121 +2984,599 @@
 
           <nav class="fullscreen-nav" id="fullscreenNav" aria-hidden="true">
             <ul class="nav-list">
-              <li><a href="#contacts" class="nav-link">Контакты</a></li>
+              ${navFullHtml}
             </ul>
           </nav>
 
           <main id="top">
             <section class="hero-section">
               <div class="container">
-                
+                ${isEdit ? `
+                  <div class="builder-welcome-tip builder-only">
+                    <div>
+                      <strong>✏️ Режим редактирования:</strong> кликайте на любой текст, чтобы вписать свои данные. Пустые поля и блоки без кейсов <strong>автоматически скроются</strong> на готовом сайте!
+                    </div>
+                  </div>
+                ` : ''}
 
-                <div class="hero-grid ">
+                <div class="hero-grid ${(!showHeroPhotoCol && !isEdit) ? 'no-photo' : ''}">
                   <div>
-                    
-                    <h1 class="hero-title" ></h1>
-                    
-                    
+                    ${(isEdit || nonEmpty(state.hero.badge)) ? `
+                      <div class="hero-badge" ${editAttr('hero.badge', 'Портфолио · Ваше направление или специальность', true)}>${esc(state.hero.badge)}</div>
+                    ` : ''}
+                    <h1 class="hero-title" ${editAttr('hero.name', 'Имя Фамилия', true)}>${esc(state.hero.name)}</h1>
+                    ${(isEdit || nonEmpty(state.hero.role)) ? `
+                      <p class="hero-role" ${editAttr('hero.role', 'Желаемая должность или специализация (например: Junior аналитик / SMM / Дизайнер)', true)}>${esc(state.hero.role)}</p>
+                    ` : ''}
+                    ${(isEdit || nonEmpty(state.hero.desc)) ? `
+                      <p class="hero-desc" ${editAttr('hero.desc', 'Короткая самопрезентация (2–4 предложения): ваш опыт или учёба, ключевые интересы и чем вы можете помочь проекту или компании.', false)}>${esc(state.hero.desc)}</p>
+                    ` : ''}
                     <div class="hero-cta-row">
-                      <a href="#contacts" class="btn btn-primary">Связаться со мной</a>
-                      <a href="#skills" class="btn-link">Подробнее обо мне ↓</a>
+                      ${isEdit
+                        ? `<div class="btn btn-primary"><span ${editAttr('hero.ctaText', 'Связаться со мной', true)}>${esc(state.hero.ctaText)}</span></div>`
+                        : `<a href="#contacts" class="btn btn-primary">${esc(nonEmpty(state.hero.ctaText) ? state.hero.ctaText : 'Связаться со мной')}</a>`
+                      }
+                      <a href="${secondaryHeroHref}" class="btn-link">${secondaryHeroText}</a>
                     </div>
                   </div>
 
-                  
-            <div>
-              
-              <div class="hero-photo-wrap">
-                
-                
-
-                <div class="photo-slot hero-photo-slot " data-lightbox-caption="Портфолио">
-                  <div class="slot-placeholder">
-                         <div class="slot-monogram-big" data-sync-monogram>ИФ</div>
-                         <p class="slot-title">Портфолио</p><p class="slot-hint">Персональное портфолио</p>
-                       </div>
-                  
-                </div>
-              </div>
-            </div>
-          
+                  ${heroPhotoHtml}
                 </div>
               </div>
             </section>
 
-            
-            
-            
-            
-            
-            
-          <section id="contacts">
-            <div class="container contacts-wrap">
-              <h2 class="section-title marker-center">Контакты</h2>
-
-              <div class="contact-avatar-ring">
-                <div class="photo-slot contact-avatar-slot " data-lightbox-caption="Портфолио">
-                  <div class="slot-placeholder" style="padding:12px;">
-                         <div class="slot-monogram-big" style="width:68px;height:68px;font-size:26px;margin-bottom:0;" data-sync-monogram>ИФ</div>
-                       </div>
-                  
-                </div>
-              </div>
-
-              <h3 class="contact-subtitle marker-center" >Открыт(а) к предложениям и стажировкам</h3>
-              
-
-              
-
-              
-                <div class="social-row">
-                  
-                    <span class="social-pill-wrap">
-                      <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" >
-                        Telegram ↗
-                      </a>
-                      
-                    </span>
-                  
-                  
-                </div>
-              
-
-              
-
-              
-            </div>
-          </section>
-        
+            ${aboutSectionHtml}
+            ${advantagesSectionHtml}
+            ${skillsSectionHtml}
+            ${casesSectionHtml}
+            ${gallerySectionHtml}
+            ${contactsSectionHtml}
           </main>
 
           <footer class="site-footer">
             <div class="container footer-grid">
               <div>
-                <p class="footer-brand">&copy; 2026 <span data-sync-name>Портфолио</span></p>
-                <span data-sync-role>Персональное портфолио</span>
+                <p class="footer-brand">&copy; ${new Date().getFullYear()} <span data-sync-name>${esc(displayName)}</span></p>
+                <span data-sync-role>${esc(displayRole)}</span>
               </div>
 
               <nav class="footer-nav" aria-label="Навигация в футере">
-                <a href="#contacts">Контакты</a>
+                ${navInlineHtml}
               </nav>
 
               <div class="footer-right">
-                
+                ${nonEmpty(footerContactsSummary) ? `<span>${esc(footerContactsSummary)}</span>` : ''}
                 <a href="#top" class="to-top-link">Наверх ↑</a>
               </div>
             </div>
           </footer>
-        
-  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
-    <div class="lightbox-content">
-      <button type="button" class="modal-close" id="closeLightboxBtn" aria-label="Закрыть" style="top:-46px;right:0;">&times;</button>
-      <img id="lightboxImg" src="" alt="" />
-      <p class="lightbox-caption" id="lightboxCaption"></p>
-    </div>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>
+        `;
+      }
+
+      /* =========================================================
+         РЕНДЕР И ПРИВЯЗКА СОБЫТИЙ
+         ========================================================= */
+      const rootEl = document.getElementById('portfolioRoot');
+
+      function render() {
+        rootEl.innerHTML = buildPortfolioHTML(false);
+        updateDocumentTitle();
+        bindPortfolioInteractions();
+      }
+
+      function updateDocumentTitle() {
+        const name = nonEmpty(state.hero.name) ? state.hero.name.trim() : 'Конструктор портфолио';
+        const role = nonEmpty(state.hero.role) ? state.hero.role.trim() : 'Создай свой сайт-портфолио';
+        document.title = `${name} — ${role}`;
+      }
+
+      // Запись значения по строковому пути (например 'cases.0.titleMain')
+      function setByPath(obj, path, value) {
+        const keys = path.split('.');
+        let cur = obj;
+        for (let i = 0; i < keys.length - 1; i++) {
+          const k = /^\d+$/.test(keys[i]) ? Number(keys[i]) : keys[i];
+          if (cur[k] == null) return;
+          cur = cur[k];
+        }
+        const last = /^\d+$/.test(keys[keys.length - 1]) ? Number(keys[keys.length - 1]) : keys[keys.length - 1];
+        cur[last] = value;
+      }
+
+      function bindPortfolioInteractions() {
+        // 1. Бургер-меню
+        const burgerBtn = document.getElementById('burgerBtn');
+        const fullscreenNav = document.getElementById('fullscreenNav');
+        if (burgerBtn && fullscreenNav) {
+          const setMenu = (open) => {
+            burgerBtn.classList.toggle('open', open);
+            burgerBtn.setAttribute('aria-expanded', String(open));
+            fullscreenNav.classList.toggle('open', open);
+            fullscreenNav.setAttribute('aria-hidden', String(!open));
+            document.body.style.overflow = open ? 'hidden' : '';
+          };
+          burgerBtn.addEventListener('click', () => setMenu(!fullscreenNav.classList.contains('open')));
+          fullscreenNav.querySelectorAll('.nav-link').forEach((l) => l.addEventListener('click', () => setMenu(false)));
+        }
+
+        // 2. Инлайн-редактирование полей
+        rootEl.querySelectorAll('[data-editable]').forEach((el) => {
+          const path = el.getAttribute('data-editable');
+          const isSingle = el.getAttribute('data-singleline') === '1';
+
+          // Вставка только чистого текста без чужих стилей
+          el.addEventListener('paste', (e) => {
+            e.preventDefault();
+            let text = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+            if (isSingle) text = text.replace(/[\r\n]+/g, ' ');
+            document.execCommand('insertText', false, text);
+          });
+
+          el.addEventListener('keydown', (e) => {
+            // Быстрое добавление нового навыка по Enter
+            if (e.key === 'Enter' && el.hasAttribute('data-skill-kind')) {
+              e.preventDefault();
+              const kind = el.getAttribute('data-skill-kind');
+              const idx = Number(el.getAttribute('data-skill-idx'));
+              state.skills[kind].splice(idx + 1, 0, '');
+              saveState();
+              render();
+              const nextEl = rootEl.querySelector(`[data-skill-kind="${kind}"][data-skill-idx="${idx + 1}"]`);
+              if (nextEl) nextEl.focus();
+              return;
+            }
+            if (e.key === 'Backspace' && el.hasAttribute('data-skill-kind') && el.textContent.trim() === '') {
+              const kind = el.getAttribute('data-skill-kind');
+              const idx = Number(el.getAttribute('data-skill-idx'));
+              if (state.skills[kind].length > 1) {
+                e.preventDefault();
+                state.skills[kind].splice(idx, 1);
+                saveState();
+                render();
+                const prevIdx = Math.max(0, idx - 1);
+                const prevEl = rootEl.querySelector(`[data-skill-kind="${kind}"][data-skill-idx="${prevIdx}"]`);
+                if (prevEl) prevEl.focus();
+                return;
+              }
+            }
+            if (isSingle && e.key === 'Enter') {
+              e.preventDefault();
+              el.blur();
+            }
+          });
+
+          el.addEventListener('input', () => {
+            const cleaned = el.textContent.replace(/\u00A0/g, ' ');
+            if (cleaned.trim() === '') {
+              el.innerHTML = '';
+              setByPath(state, path, '');
+            } else {
+              setByPath(state, path, isSingle ? cleaned.trimStart() : cleaned);
+            }
+            saveState();
+
+            // Живая синхронизация имени, монограммы и роли в шапке и футере без перерисовки DOM
+            if (path === 'hero.name' || path === 'hero.role') {
+              const initials = getInitials(state.hero.name);
+              const dispName = nonEmpty(state.hero.name) ? state.hero.name.trim() : 'Ваше Имя';
+              const dispRole = nonEmpty(state.hero.role) ? state.hero.role.trim() : 'Персональное портфолио';
+              rootEl.querySelectorAll('[data-sync-monogram]').forEach((m) => { m.textContent = initials; });
+              rootEl.querySelectorAll('[data-sync-name]').forEach((n) => { n.textContent = dispName; });
+              rootEl.querySelectorAll('[data-sync-role]').forEach((r) => { r.textContent = dispRole; });
+              updateDocumentTitle();
+            }
+          });
+        });
+
+        // 3. Кнопки загрузки и сброса фото
+        rootEl.querySelectorAll('[data-upload-target]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pendingPhotoTarget = btn.getAttribute('data-upload-target');
+            const input = document.getElementById('globalFileInput');
+            input.value = '';
+            input.click();
+          });
+        });
+
+        rootEl.querySelectorAll('[data-reset-target]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const target = btn.getAttribute('data-reset-target');
+            setByPath(state, target, '');
+            saveState();
+            render();
+            showToast('Изображение удалено');
+          });
+        });
+
+        // 4. Лайтбокс при клике на фото в режиме предпросмотра
+        rootEl.querySelectorAll('.photo-slot.has-photo').forEach((slot) => {
+          slot.addEventListener('click', () => {
+            if (currentMode === 'edit') return;
+            const img = slot.querySelector('img');
+            if (!img || !img.getAttribute('src')) return;
+            openLightbox(img.getAttribute('src'), slot.getAttribute('data-lightbox-caption') || '');
+          });
+        });
+
+        // 5. Слайдер галереи
+        const prevBtn = document.getElementById('prevSlide');
+        const nextBtn = document.getElementById('nextSlide');
+        const dotsWrap = document.getElementById('sliderDots');
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            const len = state.gallery.slides.length;
+            currentSlide = (currentSlide - 1 + len) % len;
+            render();
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const len = state.gallery.slides.length;
+            currentSlide = (currentSlide + 1) % len;
+            render();
+          });
+        }
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll('[data-slide-to]').forEach((dot) => {
+            dot.addEventListener('click', () => {
+              currentSlide = Number(dot.getAttribute('data-slide-to'));
+              render();
+            });
+          });
+        }
+
+        // 6. Чекбокс показа контактной формы
+        const formChk = document.getElementById('toggleContactFormChk');
+        if (formChk) {
+          formChk.addEventListener('change', () => {
+            state.contacts.showForm = formChk.checked;
+            saveState();
+            render();
+          });
+        }
+
+        // 7. Отправка контактной формы (mailto)
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+          contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const mailto = contactForm.getAttribute('data-mailto') || '';
+            const name = document.getElementById('fName').value.trim();
+            const reply = document.getElementById('fContact').value.trim();
+            const msg = document.getElementById('fMessage').value.trim();
+            const subject = encodeURIComponent(`Отклик с сайта-портфолио от ${name}`);
+            const body = encodeURIComponent(`Имя: ${name}\nКонтакт для связи: ${reply}\n\n${msg}`);
+            if (mailto) {
+              window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
+            } else {
+              showToast('Добавьте ваш Email в список контактов выше, чтобы форма отправляла письма');
+            }
+          });
+        }
+      }
+
+      /* =========================================================
+         ДЕЛЕГИРОВАНИЕ КНОПОК ДЕЙСТВИЙ КОНСТРУКТОРА
+         ========================================================= */
+      rootEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'toggle-hero-photo') {
+          state.hero.showPhoto = !state.hero.showPhoto;
+        } else if (action === 'hide-hero-tag') {
+          const pos = btn.getAttribute('data-pos');
+          if (pos === 'top') state.hero.showTagTop = false;
+          else state.hero.showTagBottom = false;
+        } else if (action === 'restore-hero-tag') {
+          const pos = btn.getAttribute('data-pos');
+          if (pos === 'top') state.hero.showTagTop = true;
+          else state.hero.showTagBottom = true;
+        } else if (action === 'add-edu') {
+          state.about.education.push({ id: uid(), place: '', details: '' });
+        } else if (action === 'del-edu') {
+          state.about.education.splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'add-tag') {
+          state.about.tags.push('');
+        } else if (action === 'del-tag') {
+          state.about.tags.splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'toggle-about-photos') {
+          state.about.showPhotos = !state.about.showPhotos;
+          if (state.about.showPhotos && state.about.photos.length === 0) {
+            state.about.photos.push({ id: uid(), src: '', title: '', sub: '' }, { id: uid(), src: '', title: '', sub: '' });
+          }
+        } else if (action === 'add-about-photo') {
+          if (state.about.photos.length < 4) {
+            state.about.photos.push({ id: uid(), src: '', title: '', sub: '' });
+          }
+        } else if (action === 'del-about-photo') {
+          state.about.photos.splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'toggle-advantages') {
+          state.advantages.enabled = !state.advantages.enabled;
+        } else if (action === 'add-adv') {
+          state.advantages.items.push({ id: uid(), metric: '', title: '', text: '' });
+        } else if (action === 'del-adv') {
+          state.advantages.items.splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'add-skill') {
+          const kind = btn.getAttribute('data-kind');
+          state.skills[kind].push('');
+        } else if (action === 'del-skill') {
+          const kind = btn.getAttribute('data-kind');
+          state.skills[kind].splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'add-case') {
+          const layout = btn.getAttribute('data-layout') || 'three-col';
+          const num = state.cases.length + 1;
+          state.cases.push({
+            id: uid(),
+            layout: layout,
+            meta: '',
+            titleMain: `Кейс №${num} · `,
+            titleAccent: '',
+            about: '',
+            tasks: '',
+            results: '',
+            metrics: ['', ''],
+            linkLabel: '',
+            linkUrl: '',
+            images: layout === 'metrics' ? [{ src: '', caption: '' }] : []
+          });
+          showToast(`Добавлен Кейс №${num}`);
+        } else if (action === 'del-case') {
+          const cIdx = Number(btn.getAttribute('data-cidx'));
+          state.cases.splice(cIdx, 1);
+          showToast('Кейс удалён');
+        } else if (action === 'move-case') {
+          const cIdx = Number(btn.getAttribute('data-cidx'));
+          const dir = Number(btn.getAttribute('data-dir'));
+          const targetIdx = cIdx + dir;
+          if (targetIdx >= 0 && targetIdx < state.cases.length) {
+            const temp = state.cases[cIdx];
+            state.cases[cIdx] = state.cases[targetIdx];
+            state.cases[targetIdx] = temp;
+          }
+        } else if (action === 'switch-case-layout') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          c.layout = c.layout === 'three-col' ? 'metrics' : 'three-col';
+          if (c.layout === 'metrics' && (!c.metrics || c.metrics.length === 0)) {
+            c.metrics = [''];
+          }
+        } else if (action === 'add-case-img') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          if (c.images.length < 3) {
+            c.images.push({ src: '', caption: '' });
+          }
+        } else if (action === 'del-case-img') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          c.images.splice(Number(btn.getAttribute('data-iidx')), 1);
+        } else if (action === 'add-case-metric') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          c.metrics.push('');
+        } else if (action === 'del-case-metric') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          c.metrics.splice(Number(btn.getAttribute('data-midx')), 1);
+        } else if (action === 'edit-case-link') {
+          e.preventDefault();
+          const cIdx = Number(btn.getAttribute('data-cidx'));
+          openLinkModal({ type: 'case', index: cIdx });
+          return;
+        } else if (action === 'remove-case-link') {
+          const c = state.cases[Number(btn.getAttribute('data-cidx'))];
+          c.linkLabel = '';
+          c.linkUrl = '';
+        } else if (action === 'add-slide') {
+          state.gallery.slides.push({ id: uid(), src: '', cat: '', title: '', desc: '' });
+          currentSlide = state.gallery.slides.length - 1;
+        } else if (action === 'del-current-slide') {
+          if (state.gallery.slides.length > 0) {
+            state.gallery.slides.splice(currentSlide, 1);
+            currentSlide = Math.max(0, currentSlide - 1);
+          }
+        } else if (action === 'add-direct') {
+          state.contacts.direct.push({ id: uid(), label: 'Контакт', value: '' });
+        } else if (action === 'del-direct') {
+          state.contacts.direct.splice(Number(btn.getAttribute('data-index')), 1);
+        } else if (action === 'add-social') {
+          openLinkModal({ type: 'social-new' });
+          return;
+        } else if (action === 'edit-social') {
+          if (currentMode === 'edit') {
+            e.preventDefault();
+            openLinkModal({ type: 'social-edit', index: Number(btn.getAttribute('data-index')) });
+          }
+          return;
+        } else if (action === 'del-social') {
+          state.contacts.socials.splice(Number(btn.getAttribute('data-index')), 1);
+        }
+
+        saveState();
+        render();
+      });
+
+      /* =========================================================
+         МОДАЛКА НАСТРОЙКИ ССЫЛОК (СОЦСЕТИ И ПРОЕКТЫ)
+         ========================================================= */
+      const linkModal = document.getElementById('linkModal');
+      const linkLabelInput = document.getElementById('linkLabelInput');
+      const linkUrlInput = document.getElementById('linkUrlInput');
+
+      function openLinkModal(target) {
+        editingLinkTarget = target;
+        if (target.type === 'social-new') {
+          linkLabelInput.value = '';
+          linkUrlInput.value = 'https://';
+        } else if (target.type === 'social-edit') {
+          const item = state.contacts.socials[target.index];
+          linkLabelInput.value = item.label || '';
+          linkUrlInput.value = item.url || '';
+        } else if (target.type === 'case') {
+          const c = state.cases[target.index];
+          linkLabelInput.value = c.linkLabel || 'Смотреть проект ↗';
+          linkUrlInput.value = c.linkUrl || 'https://';
+        }
+        linkModal.classList.add('open');
+        setTimeout(() => linkLabelInput.focus(), 50);
+      }
+
+      function closeLinkModalFn() {
+        linkModal.classList.remove('open');
+        editingLinkTarget = null;
+      }
+
+      document.getElementById('closeLinkModal').addEventListener('click', closeLinkModalFn);
+      document.getElementById('cancelLinkModal').addEventListener('click', closeLinkModalFn);
+      linkModal.addEventListener('click', (e) => { if (e.target === linkModal) closeLinkModalFn(); });
+
+      document.getElementById('linkEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!editingLinkTarget) return;
+        const label = linkLabelInput.value.trim() || 'Ссылка';
+        let url = linkUrlInput.value.trim();
+        if (url && !/^(https?:\/\/|mailto:|tel:)/i.test(url)) {
+          url = 'https://' + url;
+        }
+        if (editingLinkTarget.type === 'social-new') {
+          state.contacts.socials.push({ id: uid(), label, url });
+        } else if (editingLinkTarget.type === 'social-edit') {
+          state.contacts.socials[editingLinkTarget.index].label = label;
+          state.contacts.socials[editingLinkTarget.index].url = url;
+        } else if (editingLinkTarget.type === 'case') {
+          state.cases[editingLinkTarget.index].linkLabel = label;
+          state.cases[editingLinkTarget.index].linkUrl = url;
+        }
+        closeLinkModalFn();
+        saveState();
+        render();
+        showToast('Ссылка сохранена');
+      });
+
+      /* =========================================================
+         ЗАГРУЗКА И ОПТИМИЗАЦИЯ ИЗОБРАЖЕНИЙ ЧЕРЕЗ CANVAS
+         ========================================================= */
+      document.getElementById('globalFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !pendingPhotoTarget) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 1300;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+
+            setByPath(state, pendingPhotoTarget, dataUrl);
+            pendingPhotoTarget = null;
+            saveState();
+            render();
+            showToast('Фото загружено!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* =========================================================
+         ЛАЙТБОКС
+         ========================================================= */
+      const lightboxModal = document.getElementById('lightboxModal');
+      function openLightbox(src, caption) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightboxCaption').textContent = caption || '';
+        lightboxModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeLightbox() {
+        lightboxModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+
+      /* =========================================================
+         ВЕРХНЯЯ ПАНЕЛЬ КОНСТРУКТОРА: РЕЖИМЫ, ПРИМЕР, СБРОС, PDF, ЭКСПОРТ
+         ========================================================= */
+      const btnModeEdit = document.getElementById('btnModeEdit');
+      const btnModePreview = document.getElementById('btnModePreview');
+
+      function setMode(mode) {
+        currentMode = mode;
+        document.body.classList.toggle('mode-edit', mode === 'edit');
+        document.body.classList.toggle('mode-preview', mode === 'preview');
+        btnModeEdit.classList.toggle('active', mode === 'edit');
+        btnModePreview.classList.toggle('active', mode === 'preview');
+        render();
+      }
+
+      btnModeEdit.addEventListener('click', () => setMode('edit'));
+      btnModePreview.addEventListener('click', () => {
+        setMode('preview');
+        showToast('Режим предпросмотра: так ваш сайт увидит работодатель');
+      });
+
+      document.getElementById('btnFillDemo').addEventListener('click', () => {
+        const hasTyped = nonEmpty(state.hero.name) || nonEmpty(state.about.lead) || state.cases.length > 0;
+        if (hasTyped && !confirm('Заменить текущие данные демонстрационным примером студенческого портфолио?')) {
+          return;
+        }
+        state = createDemoState();
+        currentSlide = 0;
+        saveState();
+        render();
+        showToast('Загружен пример заполнения — можете редактировать его под себя!');
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (!confirm('Очистить все поля конструктора и начать с чистого листа?')) return;
+        state = createBlankState();
+        currentSlide = 0;
+        saveState();
+        setMode('edit');
+        showToast('Все поля очищены');
+      });
+
+      document.getElementById('btnPrintPdf').addEventListener('click', () => {
+        const prev = currentMode;
+        if (prev !== 'preview') setMode('preview');
+        setTimeout(() => {
+          window.print();
+          if (prev !== 'preview') setMode(prev);
+        }, 120);
+      });
+
+      /* =========================================================
+         ЭКСПОРТ ЧИСТОГО АВТОНОМНОГО САЙТА (INDEX.HTML) ДЛЯ ПОДПИСЧИКА
+         ========================================================= */
+      const exportDoneModal = document.getElementById('exportDoneModal');
+      document.getElementById('closeExportModal').addEventListener('click', () => exportDoneModal.classList.remove('open'));
+      document.getElementById('okExportModal').addEventListener('click', () => exportDoneModal.classList.remove('open'));
+      exportDoneModal.addEventListener('click', (e) => { if (e.target === exportDoneModal) exportDoneModal.classList.remove('open'); });
+
+      document.getElementById('btnExportSite').addEventListener('click', () => {
+        const cleanBodyInner = buildPortfolioHTML(true);
+        const pageTitle = (nonEmpty(state.hero.name) ? state.hero.name.trim() : 'Портфолио') +
+          (nonEmpty(state.hero.role) ? ' — ' + state.hero.role.trim() : '');
+        const styleContent = document.querySelector('style').innerHTML;
+
+        // Лёгкий автономный скрипт только для просмотра готового портфолио (меню, слайдер, лайтбокс, копирование, форма)
+        const viewerScript = `
     (function () {
       var toastTimer = null;
       function showToast(msg) {
@@ -2108,10 +3661,64 @@
           var reply = document.getElementById('fContact').value.trim();
           var msg = document.getElementById('fMessage').value.trim();
           if (mailto) {
-            window.location.href = 'mailto:' + mailto + '?subject=' + encodeURIComponent('Отклик с портфолио от ' + name) + '&body=' + encodeURIComponent('Имя: ' + name + '\nКонтакт: ' + reply + '\n\n' + msg);
+            window.location.href = 'mailto:' + mailto + '?subject=' + encodeURIComponent('Отклик с портфолио от ' + name) + '&body=' + encodeURIComponent('Имя: ' + name + '\\nКонтакт: ' + reply + '\\n\\n' + msg);
           }
         });
       }
-    })();</script>
+    })();`;
+
+        const exportedHtml = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(pageTitle)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>${styleContent}</style>
+</head>
+<body class="mode-preview">
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+  ${cleanBodyInner}
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="lightbox-content">
+      <button type="button" class="modal-close" id="closeLightboxBtn" aria-label="Закрыть" style="top:-46px;right:0;">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>${viewerScript}<\/script>
+</body>
+</html>`;
+
+        const blob = new Blob([exportedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        exportDoneModal.classList.add('open');
+      });
+
+      // Закрытие модалок по Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeLinkModalFn();
+          exportDoneModal.classList.remove('open');
+        }
+      });
+
+      // Стартовый рендер
+      render();
+    })();
+  </script>
 </body>
 </html>
